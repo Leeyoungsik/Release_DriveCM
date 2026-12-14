@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveCM 릴리스 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   릴리스 데이터
+   ────────────────────────────────────────────────────────────────────
+   새 버전을 배포할 때는 아래 배열의 맨 앞에 항목 하나를 추가합니다.
+   (순서가 섞여도 화면에서는 버전 번호 순으로 정렬되어 최신이 위에 옵니다)
+
+   {
+     version: "1.03.4",          // 'v' 없이 숫자만
+     date: "2027.03.15",         // YYYY.MM.DD — 아직 정하지 않았으면 ""
+     added:    [ 항목, ... ],    // 신규
+     fixed:    [ 항목, ... ],    // 버그
+     improved: [ 항목, ... ]     // 개선 사항
+   },
+
+   항목 형식
+     { area: "차트", title: "제목", desc: "설명", note: "알아두기" }
+     - area, desc, note 는 생략할 수 있습니다.
+     - note 는 이전 버전과 다르게 동작해 꼭 알아야 할 내용에만 씁니다.
+     - 문구 안에서 <b>굵게</b>, <code>0x2034</code>, <span class='ui'>버튼명</span> 을 쓸 수 있습니다.
+       (속성 따옴표는 작은따옴표 ' 를 씁니다)
+   ════════════════════════════════════════════════════════════════════ */
+const RELEASES = [
+  {
+    version: "1.04.0",
+    date: "",
+    added: [
+      { area: "모델", title: "<b>L7P-S</b> 모델 지원" },
+      { area: "차트", title: "차트 파일을 <b>드래그&amp;드롭</b>으로 불러오기", desc: "여러 파일을 한 번에 불러올 수 있습니다." },
+      { area: "차트", title: "차트 설정을 파일에 함께 저장", desc: "이전 버전에서 저장한 파일도 그대로 열립니다." },
+      { area: "차트", title: "차트 목록 우클릭 메뉴", desc: "파일 불러오기, 체크 항목 저장, 체크 항목 삭제" },
+      { area: "파라미터", title: "파라미터 파일에 드라이브 정보와 알람 이력 저장", desc: "FW·Boot·FPGA 버전과 알람 이력을 기록합니다. 알람 이력은 파일을 불러올 때 적용되지 않습니다." },
+      { area: "화면·공통", title: "메인 화면 좌/우 패널 접기·펴기 (<span class='ui'>◀</span> / <span class='ui'>▶</span> 버튼)" },
+      { area: "PEGA2", title: "General 패널: 서보 온 시 전류 옵셋 실행 여부 설정 <code>0x2034</code> bit13" },
+      { area: "PEGA2", title: "Factory Set 패널: 브레이크 강제 출력 <code>0x4021</code>" }
+    ],
+    fixed: [
+      { area: "차트", title: "단일 그래프에서 Cursor Measurement의 Freq 값이 갱신되지 않던 문제" },
+      { area: "차트", title: "채널에서 Object Monitor를 고르면 Trigger Source 선택이 초기화되던 문제" },
+      { area: "차트", title: "한글 화면에서 Object Monitor 항목을 고를 때 오류가 나던 문제" },
+      { area: "차트", title: "차트 비교 중 바꾼 Line Type이 비교 차트에 적용되지 않던 문제" },
+      { area: "차트", title: "채널 목록의 우측 센서 관련 항목 이름이 잘못 표시되던 문제" },
+      { area: "PEGA2 DIO", title: "알람 리셋·E-Stop 후 서보 오프 상태로 남던 문제" },
+      { area: "PEGA2 DIO", title: "오른쪽 패널을 바꿀 때 서보가 꺼지던 문제", note: "PTP, Homing, Manual Jog, Program Jog, Indexer, Phase Correction 패널이 열려 있으면 <b>서보 오프 상태에서만</b> 다른 패널로 바꿀 수 있습니다." },
+      { area: "화면·공통", title: "Setup Wizard에서 통신 연결 시 메시지만 뜨고 연결되지 않던 문제" },
+      { area: "화면·공통", title: "General 패널의 글자가 잘리던 문제" }
+    ],
+    improved: [
+      { area: "차트", title: "Continuous·Trigger 모든 모드에서 차트 누적", desc: "누적 데이터는 새 <span class='ui'>Chart Data</span> 탭에서 봅니다." },
+      { area: "차트", title: "차트 비교 시 측정 조건 확인", note: "기준 차트와 <b>측정 조건이 다른 차트는 비교할 수 없습니다.</b> 고르면 안내 메시지가 나옵니다." },
+      { area: "차트", title: "Single Chart 커서에 채널명 표시" },
+      { area: "차트", title: "Object Monitor 검색 시 <code>0x</code> 없이 번호만 입력 가능" },
+      { area: "파라미터", title: "오프라인에서 파일을 불러오면 모델 자동 선택", desc: "선택한 모델은 Drive Info 패널에 표시됩니다." },
+      { area: "파라미터", title: "축 복사 화면 개선", desc: "저장 방식(EEPROM 영구 저장 / RAM에만 적용)을 고를 수 있고, 복사 중 통신이 끊기면 오류를 표시합니다.", note: "<b>RAM에만 적용</b>을 고르면 드라이브 전원을 끈 뒤 이전 값으로 돌아갑니다." },
+      { area: "화면·공통", title: "알람 리셋·E-Stop을 연달아 눌러도 한 번만 실행" }
+    ]
+  }
+];
+</script>
+
+<style>
+  :root {
+    --page: #f3f4f6; --card: #ffffff; --soft: #f6f7f8; --hover: #e9ebee;
+    --line: #e6e8eb; --line-strong: #d9dce1;
+    --text: #17191c; --text-2: #4a4f57; --muted: #80868f;
+    --accent: #2f6fdc; --accent-bg: #eef4fd;
+    --c-new: #2f6fdc; --c-imp: #17794e; --c-fix: #6b7280;
+    --warn: #8a6100; --warn-bg: #fff3cf;
+    --sans: Inter, "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+    --mono: "JetBrains Mono", Consolas, "D2Coding", monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 14.5px/1.75 var(--sans); -webkit-font-smoothing: antialiased; word-break: keep-all; }
+
+  .app { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; align-items: start; }
+
+  /* ── 버전 목록 ───────────────────────────── */
+  .side { position: sticky; top: 32px; }
+  .side-label { margin: 4px 10px 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .ver-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ver-sep { height: 1px; background: var(--line-strong); margin: 8px 10px; }
+  .ver-btn { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font: 500 14px/1.5 var(--sans); text-align: left; cursor: pointer; }
+  .ver-btn:hover { background: var(--hover); }
+  .ver-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ver-btn[aria-current="page"] { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+  .ver-btn .v { font-variant-numeric: tabular-nums; }
+  .ver-btn .date { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .badge { font-size: 11px; font-weight: 600; line-height: 1.6; padding: 0 6px; border-radius: 10px; background: var(--accent-bg); color: var(--accent); }
+
+  .pdf-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: 600 14px/1.4 var(--sans); cursor: pointer; }
+  .pdf-btn:hover { background: #2760c4; }
+  .pdf-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pdf-btn svg { flex: none; }
+  .pdf-hint { margin: 10px 4px 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .pdf-hint b { color: var(--text-2); font-weight: 600; }
+
+  /* ── 릴리스 노트 본문 ────────────────────── */
+  .release { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 34px 40px 30px; }
+  .release + .release { margin-top: 20px; }
+
+  .rel-head { padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 600; color: var(--text-2); }
+  .mark { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #2f74e0; color: #fff; font: 700 11.5px Arial, sans-serif; letter-spacing: -.02em; }
+  .release h1 { margin: 14px 0 0; font-size: 28px; line-height: 1.3; letter-spacing: -.02em; }
+  .meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 18px; margin: 14px 0 0; font-size: 14px; }
+  .meta dt { color: var(--muted); }
+  .meta dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .meta dd.tbd { color: var(--warn); font-weight: 500; }
+
+  .release h2 { margin: 26px 0 0; font-size: 19px; letter-spacing: -.01em; }
+
+  .cat { margin-top: 18px; }
+  .cat h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding-bottom: 7px; border-bottom: 1px solid var(--line-strong); font-size: 15px; }
+  .cat h3 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+  .cat h3 .cnt { margin-left: auto; font-size: 12.5px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cat.new { --c: var(--c-new); }
+  .cat.imp { --c: var(--c-imp); }
+  .cat.fix { --c: var(--c-fix); }
+
+  .cat ul { margin: 0; padding-left: 20px; }
+  .cat li { margin: 7px 0; padding-left: 2px; }
+  .cat li::marker { color: var(--muted); }
+  .area { display: inline-block; margin-right: 8px; padding: 0 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); color: var(--text-2); font-size: 11.5px; font-weight: 600; line-height: 1.65; vertical-align: 1px; white-space: nowrap; }
+  .d { display: block; color: var(--text-2); font-size: 13.5px; line-height: 1.6; }
+  .note { display: block; margin-top: 6px; padding: 7px 12px; border-radius: 8px; background: var(--warn-bg); font-size: 13.5px; line-height: 1.6; }
+  .note .tag { margin-right: 8px; color: var(--warn); font-size: 12px; font-weight: 700; }
+  .empty { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+
+  b, strong { font-weight: 600; }
+  code { padding: 1px 6px; border-radius: 5px; background: var(--soft); border: 1px solid var(--line); font: 12.5px var(--mono); white-space: nowrap; }
+  .ui { padding: 1px 7px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line-strong); font-size: 13px; font-weight: 500; white-space: nowrap; }
+
+  .no-data { padding: 40px; text-align: center; color: var(--muted); }
+
+  /* ── 좁은 화면 ───────────────────────────── */
+  @media (max-width: 860px) {
+    .app { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 14px 48px; }
+    .side { position: static; }
+    .side-label, .pdf-hint, .ver-sep { display: none; }
+    .ver-list { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+    .ver-list li { flex: none; }
+    .ver-btn { width: auto; border: 1px solid var(--line); background: var(--card); }
+    .ver-btn[aria-current="page"] { box-shadow: none; border-color: var(--accent); color: var(--accent); }
+    .ver-btn .date { display: none; }
+    .pdf-btn { margin-top: 10px; }
+    .release { padding: 22px 18px; border-radius: 14px; }
+    .release h1 { font-size: 23px; }
+  }
+
+  /* ── 인쇄 / PDF ──────────────────────────── */
+  @page { size: A4; margin: 16mm 15mm; }
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; font-size: 12.5px; }
+    .side { display: none; }
+    .app { display: block; max-width: none; padding: 0; }
+    .release { border: 0; border-radius: 0; padding: 0; }
+    .release + .release { margin-top: 0; break-before: page; }
+    .release h1 { font-size: 24px; }
+    .cat h3, .release h2 { break-after: avoid; }
+    .cat li { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <nav aria-label="버전 선택">
+      <p class="side-label">버전 기록</p>
+      <ul class="ver-list" id="verList"></ul>
+    </nav>
+    <button type="button" class="pdf-btn" id="pdfBtn">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>
+      PDF로 저장
+    </button>
+    <p class="pdf-hint" id="pdfHint"></p>
+  </aside>
+
+  <main id="content"></main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const PRODUCT = "DriveCM";
+  const CATS = [
+    { key: "added",    label: "신규",      cls: "new" },
+    { key: "fixed",    label: "버그",      cls: "fix" },
+    { key: "improved", label: "개선 사항", cls: "imp" }
+  ];
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const verParts = v => String(v).split(/[^0-9]+/).filter(Boolean).map(Number);
+  const cmpVer = (a, b) => {
+    const x = verParts(a), y = verParts(b);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+      const d = (x[i] || 0) - (y[i] || 0);
+      if (d) return d;
+    }
+    return 0;
+  };
+
+  const releases = RELEASES.slice().sort((a, b) => cmpVer(b.version, a.version));
+  const ALL = "all";
+
+  const $list = document.getElementById("verList");
+  const $content = document.getElementById("content");
+  const $hint = document.getElementById("pdfHint");
+
+  function itemHTML(it) {
+    return "<li>"
+      + (it.area ? `<span class="area">${esc(it.area)}</span>` : "")
+      + `<span class="t">${it.title}</span>`
+      + (it.desc ? `<span class="d">${it.desc}</span>` : "")
+      + (it.note ? `<span class="note"><span class="tag">알아두기</span>${it.note}</span>` : "")
+      + "</li>";
+  }
+
+  function releaseHTML(r) {
+    const cats = CATS.map(c => {
+      const items = r[c.key] || [];
+      const body = items.length
+        ? `<ul>${items.map(itemHTML).join("")}</ul>`
+        : `<p class="empty">해당 사항 없음</p>`;
+      return `<section class="cat ${c.cls}">
+          <h3><i class="dot"></i>${c.label}<span class="cnt">${items.length}건</span></h3>
+          ${body}
+        </section>`;
+    }).join("");
+
+    const date = r.date
+      ? `<dd>${esc(r.date)}</dd>`
+      : `<dd class="tbd">미정</dd>`;
+
+    return `<article class="release" id="v${esc(r.version)}">
+        <header class="rel-head">
+          <p class="eyebrow"><span class="mark">CM</span>${PRODUCT}</p>
+          <h1>릴리스 노트</h1>
+          <dl class="meta">
+            <dt>버전</dt><dd>v${esc(r.version)}</dd>
+            <dt>배포 일자</dt>${date}
+          </dl>
+        </header>
+        <h2>주요 변경 사항</h2>
+        ${cats}
+      </article>`;
+  }
+
+  function navHTML(sel) {
+    const cur = key => key === sel ? ' aria-current="page"' : "";
+    const items = releases.map((r, i) => `<li>
+        <button type="button" class="ver-btn" data-ver="${esc(r.version)}"${cur(r.version)}>
+          <span class="v">v${esc(r.version)}</span>${i === 0 ? '<span class="badge">최신</span>' : ""}
+          <span class="date">${esc(r.date || "미정")}</span>
+        </button></li>`).join("");
+    const all = releases.length > 1
+      ? `<li class="ver-sep" aria-hidden="true"></li>
+         <li><button type="button" class="ver-btn" data-ver="${ALL}"${cur(ALL)}>
+           전체 버전<span class="date">${releases.length}개</span></button></li>`
+      : "";
+    return items + all;
+  }
+
+  function selected() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h === ALL && releases.length > 1) return ALL;
+    const v = h.replace(/^v/i, "");
+    return releases.some(r => r.version === v) ? v : releases[0].version;
+  }
+
+  function render() {
+    if (!releases.length) {
+      $content.innerHTML = '<p class="no-data">등록된 릴리스가 없습니다.</p>';
+      return;
+    }
+    const sel = selected();
+    $list.innerHTML = navHTML(sel);
+
+    if (sel === ALL) {
+      $content.innerHTML = releases.map(releaseHTML).join("");
+      document.title = `${PRODUCT} 릴리스 노트 (전체 버전)`;
+      $hint.innerHTML = `인쇄 창의 대상에서 <b>PDF로 저장</b>을 고르세요. <b>전체 ${releases.length}개 버전</b>이 버전마다 새 페이지로 저장됩니다.`;
+    } else {
+      const r = releases.find(x => x.version === sel);
+      $content.innerHTML = releaseHTML(r);
+      document.title = `${PRODUCT} 릴리스 노트 v${r.version}`;
+      $hint.innerHTML = `인쇄 창의 대상에서 <b>PDF로 저장</b>을 고르세요. 지금 보고 있는 <b>v${esc(r.version)}</b>만 저장됩니다.`;
+    }
+  }
+
+  $list.addEventListener("click", e => {
+    const btn = e.target.closest(".ver-btn");
+    if (!btn) return;
+    const key = btn.dataset.ver;
+    location.hash = key === ALL ? ALL : "v" + key;
+    window.scrollTo(0, 0);
+  });
+
+  document.getElementById("pdfBtn").addEventListener("click", () => window.print());
+  window.addEventListener("hashchange", render);
+  render();
+})();
+</script>
+</body>
+</html>

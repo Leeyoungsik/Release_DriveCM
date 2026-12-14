@@ -1,10 +1,10 @@
 {
   "latestVersion": "1.03.2",
   "minSupportedVersion": "1.0.0.0",
-  "version": "1.03.2",
+  "version": "1.04.0",
   "downloadUrl": "https://update.yourcompany.com/MyApp/MyApp_1.2.0.zip",
   "mandatory": false,
-  "releaseNotes": "① 업데이트 테스트",
+  "releaseNotes": "[신규]\n① L7P-S 모델 지원\n② 차트 파일 드래그&드롭 불러오기\n③ 차트 설정 파일 저장\n④ 차트 목록 우클릭 메뉴 추가\n⑤ 파라미터 파일에 드라이브 정보·알람 이력 저장\n⑥ 메인 화면 좌/우 패널 접기·펴기\n⑦ PEGA2 General: 서보 온 시 전류 옵셋 실행 설정 (0x2034 bit13)\n⑧ PEGA2 Factory Set: 브레이크 강제 출력 (0x4021)\n\n[버그 수정]\n① 단일 그래프 Cursor Measurement Freq 값 미갱신\n② Object Monitor 선택 시 Trigger Source 초기화\n③ 한글 화면에서 Object Monitor 선택 오류\n④ 차트 비교 시 Line Type 미적용\n⑤ 채널 목록 우측 센서 항목명 오표시\n⑥ PEGA2 DIO: 알람 리셋·E-Stop 후 서보 오프 유지\n⑦ PEGA2 DIO: 우측 패널 전환 시 서보 오프\n⑧ Setup Wizard 통신 연결 실패\n⑨ General 패널 글자 잘림\n\n[개선]\n① Continuous·Trigger 전 모드 차트 누적 (Chart Data 탭)\n② 차트 비교 시 측정 조건 확인\n③ Single Chart 커서에 채널명 표시\n④ Object Monitor 검색 시 0x 생략 가능\n⑤ 오프라인 파일 불러오기 시 모델 자동 선택\n⑥ 축 복사 저장 방식 선택(EEPROM/RAM), 통신 끊김 오류 표시\n⑦ 알람 리셋·E-Stop 중복 실행 방지",
   "requiredFramework": ".NET Framework 4.8",
   "fileSize": 12345678,
   "fileHash": "sha256:8F3A0C9E...ABCD1234"
